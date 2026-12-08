@@ -43,9 +43,9 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 
-#enviroment files
+# enviroment files
 
-*.env
+/app/public/config.json
  
 
 

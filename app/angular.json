@@ -62,6 +62,10 @@
           "defaultConfiguration": "production"
         },
         "serve": {
+          "options": {
+            "host": "localhost",
+            "port": 8084
+          },
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
