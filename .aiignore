@@ -1,0 +1,38 @@
+# 1. Secrets & Credentials (Critical)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*secret*
+*credential*
+firebase-debug.log
+.firebase/
+
+# 2. Angular Build, Cache & Dependencies (Saves Tokens)
+/node_modules/
+/dist/
+/tmp/
+/out-tsc/
+/.angular/
+/.ng/
+/coverage/
+/e2e/test-output/
+*.tsbuildinfo
+
+# 3. Lockfiles & Minified Assets (High Noise, Low Value)
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+*.min.js
+*.min.css
+*.map
+
+# 4. IDE, OS & Logs
+.idea/
+.vscode/
+*.log
+.DS_Store
+Thumbs.db
