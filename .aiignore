@@ -36,4 +36,4 @@ pnpm-lock.yaml
 *.log
 .DS_Store
 Thumbs.db
-/app/public/config.json
+public/config.json
