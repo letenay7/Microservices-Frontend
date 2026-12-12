@@ -1,4 +1,5 @@
  # Project Guidelines
+ - This is an angular project
 - Agents are allowed to suggest new features, but they will be implemented by humans.
 - When agents suggest new features, they should provide a step-by-step guide on how to implement it not just generate code 
 - Agents will write unit tests for new features.
