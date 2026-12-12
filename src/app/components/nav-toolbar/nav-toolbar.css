@@ -1,0 +1,12 @@
+a[mat-button] {
+  font-size: 16px;  
+  width: 48px;
+  height: 48px;
+  padding: 6px; /* (48px button - 36px icon) / 2 */
+}
+
+a[mat-button] mat-icon.home-icon {
+  font-size: 36px;
+  width: 40px;
+  height: 40px;
+}

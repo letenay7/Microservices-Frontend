@@ -1,7 +1,8 @@
-import { Component, input } from '@angular/core';
+import { Component } from '@angular/core';
+import { NavToolbar } from '../nav-toolbar/nav-toolbar';
 
 @Component({
-  imports: [],
+  imports: [NavToolbar],
   selector: 'app-header',
   styleUrl: './header-component.css',
   templateUrl: './header-component.html',

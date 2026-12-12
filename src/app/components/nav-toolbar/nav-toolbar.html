@@ -1,0 +1,8 @@
+<nav>
+    <a mat-button routerLink="" aria-label="Home">
+    <mat-icon class="home-icon" fontSet="material-symbols-outlined">home</mat-icon>
+  </a>
+    @for (item of this.navBar.items; track item) {
+        <a mat-button [routerLink]="item.route"> {{item.label}}</a>
+    }
+</nav>
