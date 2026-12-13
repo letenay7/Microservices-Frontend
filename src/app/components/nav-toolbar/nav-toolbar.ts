@@ -20,15 +20,15 @@ import { RouterLink } from '@angular/router';
 export class NavToolbar {
   navBar: Navbar = {
     items: [
-      {
-        label: "Products",
-        route: "/products"
+      // {
+      //   label: "Products",
+      //   route: "/products"
 
-      },
-      {
-        label: "Login",
-        route: '/login'
-      },
+      // },
+      // {
+      //   label: "Login",
+      //   route: '/login'
+      // },
       {
         label: 'Register',
         route: '/register'

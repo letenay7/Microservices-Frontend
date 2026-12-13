@@ -1,0 +1,29 @@
+/* Green border when valid, required, and modified */
+.ng-valid[required].ng-dirty,
+.ng-valid.required.ng-dirty {
+  border-bottom: 3px solid #42A948; /* green */
+}
+
+/* Red border when invalid, required, and modified */
+.ng-invalid[required].ng-dirty,
+.ng-invalid.required.ng-dirty {
+  border-bottom: 3px solid #a94442; /* red */
+}
+
+.alert div {
+  background-color: #fed3d3;
+  color: #820000;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+.form-group {
+  margin-bottom: 1rem;
+}
+label {
+  display: block;
+  margin-bottom: .5rem;
+}
+
+button {
+  margin-top: 1rem;
+}

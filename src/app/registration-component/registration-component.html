@@ -1,0 +1,75 @@
+<app-header></app-header>
+<main>
+    <h1> {{pageTitle}}</h1>
+    <form [formGroup]="registrationForm" (submit)="submitForm()">
+        <mat-form-field>
+            <mat-label>Email:</mat-label>
+            <input matInput id="email" name="email" placeholder="something@example.com" formControlName="email" /> 
+        </mat-form-field>
+        <br>
+        @if (email?.dirty && email?.invalid) {
+            <div class="alert">
+                <div>Email is invalid</div>
+            </div>
+        }
+
+        <mat-form-field>
+            <mat-label>Username:</mat-label>
+            <input matInput formControlName="username" /><br>
+        </mat-form-field>
+        <br>
+        @if (username?.dirty && username?.invalid) {
+            <div class="alert">
+                @if (username?.hasError('required')) {
+                    <div>Username is required</div>
+                }
+                @if (username?.hasError('minlength')) {
+                    <div>Username must be at least 3 characters</div>
+                }
+                @if (username.hasError('maxlength')) {
+                    <div>Username cannot exceed 50 characters</div>
+                }
+            </div>
+        }
+
+        <mat-form-field>
+            <mat-label>Password:</mat-label>
+            <input matInput type="password" formControlName="password" />
+        </mat-form-field>
+        <br>
+        @if (password?.dirty && password?.invalid) {
+            <div class="alert">
+                @if (password?.hasError('required')) {
+                    <div>Password is required</div>
+                }
+                @if (password?.hasError('minlength')) {
+                    <div>Password must be at least 8 characters</div>
+                }
+                @if (password?.hasError('maxlength')) {
+                    <div>Password cannot exceed 72 characters</div>
+                }
+            </div>
+        }
+
+        <mat-form-field>
+            <mat-label>Date of Birth:</mat-label>
+            <input matInput [matDatepicker]="picker" formControlName="dateOfBirth">
+            <mat-hint>yyyy-MM-dd</mat-hint>
+            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+        </mat-form-field>
+        @if (dateOfBirth?.dirty && dateOfBirth?.invalid) {
+            <div class="alert">
+                @if (dateOfBirth?.hasError('required')) {
+                    <div>Date of birth is required</div>
+                }
+                @if (dateOfBirth?.hasError('underage')) {
+                    <div>You must be at least 18 years old</div>
+                }
+            </div>
+        }
+        <br>
+        <button matButton="filled" type="submit" [disabled]="registrationForm.invalid" ons>Register</button>
+    </form>
+
+</main>
