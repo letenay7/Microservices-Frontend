@@ -3,6 +3,17 @@
 .ng-valid.required.ng-dirty {
   border-bottom: 3px solid #42A948; /* green */
 }
+.auto-width-field {
+  inline-size: fit-content !important;
+  min-inline-size: 250px;
+  max-inline-size: 200%;
+}
+
+.auto-width-field input[matInput] {
+  field-sizing: content;
+  min-inline-size: 250px;
+  max-inline-size: 200%;
+}
 
 /* Red border when invalid, required, and modified */
 .ng-invalid[required].ng-dirty,
@@ -10,7 +21,7 @@
   border-bottom: 3px solid #a94442; /* red */
 }
 
-.alert div {
+.alert {
   background-color: #fed3d3;
   color: #820000;
   padding: 1rem;

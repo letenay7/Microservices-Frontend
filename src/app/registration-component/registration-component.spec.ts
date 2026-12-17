@@ -1,7 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideNativeDateAdapter } from '@angular/material/core';
+import { provideLuxonDateAdapter } from '@angular/material-luxon-adapter';
 import { provideRouter } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
 import { DateTime } from 'luxon';
+import { Subject } from 'rxjs';
+import { vi } from 'vitest';
+import { AuthResponse } from '../interfaces/backend/auth-response';
+import { UserService } from '../services/user-service';
 import { RegistrationComponent } from './registration-component';
 
 describe('RegistrationComponent', () => {
@@ -11,7 +16,11 @@ describe('RegistrationComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [RegistrationComponent],
-      providers: [provideNativeDateAdapter(), provideRouter([])],
+      providers: [
+        provideLuxonDateAdapter(),
+        provideRouter([]),
+        { provide: UserService, useValue: { register: vi.fn() } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RegistrationComponent);
@@ -33,11 +42,40 @@ describe('RegistrationComponent', () => {
       email: 'user@example.com',
       username: 'valid-user',
       password: 'password123',
-      dateOfBirth: new Date(2000, 0, 1),
+      confirmPassword: 'password123',
+      dateOfBirth: DateTime.fromObject({ year: 2000, month: 1, day: 1 }),
     });
     fixture.detectChanges();
 
     expect(button.disabled).toBe(false);
+  });
+
+  it.each([
+    ['email', 'Email is already registered'],
+    ['username', 'Username is already taken'],
+  ])('shows an existing %s error in an alert after registration completes', async (_field, errorMessage) => {
+    const userService = TestBed.inject(UserService);
+    const registrationResponse = new Subject<AuthResponse>();
+    vi.spyOn(userService, 'register').mockReturnValue(registrationResponse.asObservable());
+    component.registrationForm.setValue({
+      email: 'user@example.com',
+      username: 'valid-user',
+      password: 'password123',
+      confirmPassword: 'password123',
+      dateOfBirth: DateTime.fromObject({ year: 2000, month: 1, day: 1 }),
+    });
+
+    fixture.detectChanges();
+    component.submitForm();
+    registrationResponse.error(new HttpErrorResponse({
+      error: { message: errorMessage },
+      status: 409,
+    }));
+    await fixture.whenStable();
+
+    const alert: HTMLElement | null = fixture.nativeElement.querySelector('.alert');
+    expect(alert).not.toBeNull();
+    expect(alert?.textContent).toContain(errorMessage);
   });
 
   it('creates a register request with the date of birth as a calendar date', () => {
@@ -45,7 +83,8 @@ describe('RegistrationComponent', () => {
       email: 'user@example.com',
       username: 'valid-user',
       password: 'password123',
-      dateOfBirth: new Date(2000, 0, 2, 23, 59),
+      confirmPassword: 'password123',
+      dateOfBirth: DateTime.fromObject({ year: 2000, month: 1, day: 2, hour: 23, minute: 59 }),
     });
 
     expect(component.createRegisterRequest()).toEqual({
@@ -57,6 +96,8 @@ describe('RegistrationComponent', () => {
 
     component.registrationForm.controls.dateOfBirth.setValue(DateTime.fromObject({ year: 2000, month: 1, day: 2 }));
 
+    expect(component.registrationForm.controls.dateOfBirth.errors).toBeNull();
+    expect(component.registrationForm.valid).toBe(true);
     expect(component.createRegisterRequest()).toEqual({
       email: 'user@example.com',
       username: 'valid-user',
@@ -67,6 +108,26 @@ describe('RegistrationComponent', () => {
 
   it('does not create a register request when the form is invalid', () => {
     expect(component.createRegisterRequest()).toBeNull();
+  });
+
+  it('validates password matches on the confirmation control', () => {
+    const password = component.registrationForm.controls.password;
+    const confirmPassword = component.registrationForm.controls.confirmPassword;
+
+    password.setValue('password123');
+    confirmPassword.setValue('different123');
+    confirmPassword.markAsDirty();
+    fixture.detectChanges();
+
+    expect(confirmPassword.hasError('passwordNotMatched')).toBe(true);
+    expect(component.registrationForm.hasError('passwordNotMatched')).toBe(false);
+    expect(fixture.nativeElement.textContent).toContain('Password must match');
+
+    confirmPassword.setValue('password123');
+    expect(confirmPassword.hasError('passwordNotMatched')).toBe(false);
+
+    password.setValue('changedPassword123');
+    expect(confirmPassword.hasError('passwordNotMatched')).toBe(true);
   });
 
   it('shows username validation messages for each validator', () => {
@@ -125,14 +186,14 @@ describe('RegistrationComponent', () => {
     const oneDayTooYoung = new Date(eighteenthBirthday);
     oneDayTooYoung.setDate(oneDayTooYoung.getDate() + 1);
 
-    dateOfBirth.setValue(oneDayTooYoung);
+    dateOfBirth.setValue(DateTime.fromJSDate(oneDayTooYoung));
     dateOfBirth.markAsDirty();
     fixture.detectChanges();
 
     expect(dateOfBirth.hasError('underage')).toBe(true);
     expect(fixture.nativeElement.textContent).toContain('You must be at least 18 years old');
 
-    dateOfBirth.setValue(eighteenthBirthday);
+    dateOfBirth.setValue(DateTime.fromJSDate(eighteenthBirthday));
     fixture.detectChanges();
 
     expect(dateOfBirth.hasError('underage')).toBe(false);

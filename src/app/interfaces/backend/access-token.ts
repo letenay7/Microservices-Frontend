@@ -1,6 +1,6 @@
 import { JwtPayload } from "jwt-decode";
 
-export interface AccesToken extends JwtPayload {
+export interface AccessToken extends JwtPayload {
     username: string
     roles: string[]
 }

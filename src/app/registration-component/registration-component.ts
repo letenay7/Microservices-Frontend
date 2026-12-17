@@ -1,12 +1,16 @@
-import { Component } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { HeaderComponent } from '../components/header-component/header-component';
-import {AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators} from '@angular/forms';
-import {MatInputModule} from '@angular/material/input';
-import {MatFormFieldModule} from '@angular/material/form-field';
-import {MatDatepickerModule} from '@angular/material/datepicker';
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import { MatInputModule } from '@angular/material/input';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatAnchor } from '@angular/material/button';
 import { DateTime } from 'luxon';
 import { RegisterRequest } from '../interfaces/backend/register-request';
+import { UserService } from '../services/user-service';
+import { JwtService } from '../services/jwt-service';
+import { HttpErrorResponse } from '@angular/common/http';
+import { AuthErrorResponse } from '../interfaces/backend/auth-error-response';
 
 
 
@@ -42,6 +46,19 @@ const dateOfBirthAgeValidator: ValidatorFn = (control: AbstractControl): Validat
 
   return birthDate <= latestEligibleBirthDate ? null : { underage: true };
 };
+const confirmPasswordValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+  const password = control.parent?.get('password')?.value;
+  const confirmedPassword = control.value;
+
+  if (!password || !confirmedPassword) {
+    return null;
+  }
+  if (confirmedPassword === password) {
+    return null;
+  }
+  return { passwordNotMatched: true };
+};
+
 
 @Component({
   standalone: true,
@@ -56,15 +73,26 @@ const dateOfBirthAgeValidator: ValidatorFn = (control: AbstractControl): Validat
   templateUrl: './registration-component.html',
 })
 export class RegistrationComponent {
+
+  private userService = inject(UserService);
+  private jwtService = inject(JwtService);
+
   registrationForm = new FormGroup(
     {
       email: new FormControl('', [Validators.required, Validators.email]),
       username: new FormControl('', [Validators.required, Validators.minLength(3), Validators.maxLength(50)]),
       password: new FormControl('', [Validators.required, Validators.minLength(8), Validators.maxLength(72)]),
+      confirmPassword: new FormControl('', [Validators.required, confirmPasswordValidator]),
       dateOfBirth: new FormControl<RegistrationDate | null>(null, [Validators.required, dateOfBirthAgeValidator])
     }
   );
+
   pageTitle = "Registration";
+  registrationErrorMessage = signal<string | null>(null);
+
+  constructor() {
+    this.password?.valueChanges.subscribe(() => this.confirmPassword?.updateValueAndValidity());
+  }
 
   createRegisterRequest(): RegisterRequest | null {
     const { email, username, password, dateOfBirth } = this.registrationForm.getRawValue();
@@ -87,7 +115,7 @@ export class RegistrationComponent {
       dateOfBirth: `${String(dateParts.year).padStart(4, '0')}-${formattedMonth}-${formattedDay}`,
     };
   }
-    
+
   get email() {
     return this.registrationForm.get('email');
   }
@@ -100,13 +128,34 @@ export class RegistrationComponent {
     return this.registrationForm.get('password');
   }
 
+  get confirmPassword() {
+    return this.registrationForm.get('confirmPassword');
+  }
+
   get dateOfBirth() {
-    return this.registrationForm.get('dateOfBirth')
+    return this.registrationForm.get('dateOfBirth');
   }
 
   submitForm() {
-    console.log(this.createRegisterRequest())
+    const request = this.createRegisterRequest();
+    if (!request) {
+      return;
+    }
+    this.registrationErrorMessage.set(null);
+    this.userService.register(request).subscribe({
+      next: response => {
+        try {
+          const claims = this.jwtService.decodeAccessToken(response.accessToken);
+          // Use the claims only for client-side display or flow decisions.
+          console.log(claims);
+        } catch (error) {
+          console.error('Could not decode the access token', error);
+        }
+      },
+      error: (error: HttpErrorResponse) => {
+        const body = error.error as Partial<AuthErrorResponse> | null;
+        this.registrationErrorMessage.set(body?.message ?? 'Registration failed');
+      },
+    });
   }
-
-
 }

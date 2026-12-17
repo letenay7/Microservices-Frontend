@@ -1,5 +1,5 @@
 export interface AuthResponse {
-    accesToken: string
+    accessToken: string
     refreshToken: string
 
 }

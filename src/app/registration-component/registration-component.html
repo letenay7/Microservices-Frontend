@@ -2,9 +2,9 @@
 <main>
     <h1> {{pageTitle}}</h1>
     <form [formGroup]="registrationForm" (submit)="submitForm()">
-        <mat-form-field>
+        <mat-form-field class="auto-width-field">
             <mat-label>Email:</mat-label>
-            <input matInput id="email" name="email" placeholder="something@example.com" formControlName="email" /> 
+            <input matInput placeholder="something@example.com" formControlName="email" />
         </mat-form-field>
         <br>
         @if (email?.dirty && email?.invalid) {
@@ -13,7 +13,7 @@
             </div>
         }
 
-        <mat-form-field>
+        <mat-form-field class="auto-width-field">
             <mat-label>Username:</mat-label>
             <input matInput formControlName="username" /><br>
         </mat-form-field>
@@ -32,7 +32,7 @@
             </div>
         }
 
-        <mat-form-field>
+        <mat-form-field class="auto-width-field" >
             <mat-label>Password:</mat-label>
             <input matInput type="password" formControlName="password" />
         </mat-form-field>
@@ -51,7 +51,19 @@
             </div>
         }
 
-        <mat-form-field>
+          <mat-form-field class="auto-width-field" >
+            <mat-label> Confirm password:</mat-label>
+            <input matInput type="password" formControlName="confirmPassword" />
+        </mat-form-field>
+        <br>
+
+        @if (confirmPassword?.dirty && confirmPassword.hasError('passwordNotMatched')) {
+            <div class="alert">
+                <div>Password must match</div>
+            </div>
+        }
+
+        <mat-form-field class="auto-width-field">
             <mat-label>Date of Birth:</mat-label>
             <input matInput [matDatepicker]="picker" formControlName="dateOfBirth">
             <mat-hint>yyyy-MM-dd</mat-hint>
@@ -69,7 +81,11 @@
             </div>
         }
         <br>
-        <button matButton="filled" type="submit" [disabled]="registrationForm.invalid" ons>Register</button>
+        <button matButton="filled" type="submit" [disabled]="registrationForm.invalid">Register</button>
+         @if (registrationErrorMessage(); as errorMessage) {
+        <div class="alert">{{ errorMessage }}</div>
+    }
     </form>
+   
 
 </main>
